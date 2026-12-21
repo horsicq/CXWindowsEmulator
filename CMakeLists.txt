@@ -2,7 +2,13 @@ cmake_minimum_required(VERSION 3.21)
 project(CXWindowsEmulator VERSION 0.1.0 LANGUAGES C)
 
 include(CTest)
-include("../CXEmulator/cmake/NativeFrontend.cmake")
+set(_cx_frontend_dir "${CMAKE_CURRENT_SOURCE_DIR}/dep/CXEmulator")
+if(NOT EXISTS "${_cx_frontend_dir}/cmake/NativeFrontend.cmake")
+    set(_cx_frontend_dir "${CMAKE_CURRENT_SOURCE_DIR}/../CXEmulator")
+endif()
+set(CX_EMULATOR_DIR "${_cx_frontend_dir}" CACHE PATH "Directory containing the shared CXEmulator front end")
+unset(_cx_frontend_dir)
+include("${CX_EMULATOR_DIR}/cmake/NativeFrontend.cmake")
 cx_native_frontends(CXWindowsEmulator windows windows "x86,arm,ia64")
 
 include(GNUInstallDirs)
@@ -13,28 +19,28 @@ if(BUILD_TESTING)
     add_test(NAME CXWindowsEmulator.IA64PE COMMAND CXWindowsIA64PETests)
 endif()
 install(FILES
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_7z.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_Compaq_SoftPaq_win.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_ClickTeam.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_CreateInstall.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_DeskSoft.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Eschalon_EPSF.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_Eschalon_EPSF.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_IExpress.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_INFTool.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Gentee_Installer.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Inno_Setup.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_InstallShield_12.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Nullsoft_Scriptable_Install_System.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_PackageForTheWeb_NHL99.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_PowerArchiver_SFX_Maker.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_PowerArchiver_Workshop.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Pantaray_QSetup.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Setup_Factory.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_Smart_Install_Maker.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_WinImage.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_WinRAR.ds
-    ${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/sfx_ZipCentral_SFX.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_7z.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_Compaq_SoftPaq_win.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_ClickTeam.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_CreateInstall.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_DeskSoft.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Eschalon_EPSF.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_Eschalon_EPSF.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_IExpress.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_INFTool.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Gentee_Installer.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Inno_Setup.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_InstallShield_12.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Nullsoft_Scriptable_Install_System.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_PackageForTheWeb_NHL99.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_PowerArchiver_SFX_Maker.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_PowerArchiver_Workshop.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Pantaray_QSetup.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Setup_Factory.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Smart_Install_Maker.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_WinImage.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_WinRAR.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_ZipCentral_SFX.ds
     DESTINATION "${CMAKE_INSTALL_DATADIR}/xxdebugscript/debugscripts/PE")
 
 if(BUILD_TESTING AND MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
