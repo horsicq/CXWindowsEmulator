@@ -13,17 +13,40 @@ cx_native_frontends(CXWindowsEmulator windows windows "x86,arm,ia64")
 
 include(GNUInstallDirs)
 if(BUILD_TESTING)
-    if(XXEMUL_CDISASM_EXTRA_OPCODES AND (NOT DEFINED XXEMUL_ARCHITECTURES OR
-       XXEMUL_ARCHITECTURES STREQUAL "all" OR XXEMUL_ARCHITECTURES MATCHES "(^|[,;])x86($|[,;])"))
+    # Use the resolved backend list, including defaults and embedded builds.
+    get_target_property(_cx_windows_architectures xxemul::xxemul XXEMUL_ARCHITECTURES)
+    if(XXEMUL_CDISASM_EXTRA_OPCODES AND "x86" IN_LIST _cx_windows_architectures)
         add_executable(CXWindowsCPUIDTests tests/test_cpuid.c)
         target_compile_features(CXWindowsCPUIDTests PRIVATE c_std_11)
         target_link_libraries(CXWindowsCPUIDTests PRIVATE xxemul::xxemul)
         add_test(NAME CXWindowsEmulator.CPUID COMMAND CXWindowsCPUIDTests)
     endif()
-    add_executable(CXWindowsIA64PETests tests/test_ia64_pe.c)
-    target_compile_features(CXWindowsIA64PETests PRIVATE c_std_11)
-    target_link_libraries(CXWindowsIA64PETests PRIVATE xxemul::xxemul cdisasm::cdisasm)
-    add_test(NAME CXWindowsEmulator.IA64PE COMMAND CXWindowsIA64PETests)
+    # Freestanding x86 and x64 guests need LLVM tools but no Windows SDK.
+    if(TARGET CXWindowsEmulator AND "x86" IN_LIST _cx_windows_architectures)
+        find_program(CX_WINDOWS_CLANG clang)
+        find_program(CX_WINDOWS_DLLTOOL llvm-dlltool)
+        find_program(CX_WINDOWS_LLD_LINK lld-link)
+        if(CX_WINDOWS_CLANG AND CX_WINDOWS_DLLTOOL AND CX_WINDOWS_LLD_LINK)
+            function(cx_windows_llvm_guest case)
+                foreach(arch IN ITEMS i686 x86_64)
+                    add_test(NAME "CXWindowsEmulator.${case}.${arch}"
+                        COMMAND "${CMAKE_COMMAND}" "-Demulator=$<TARGET_FILE:CXWindowsEmulator>"
+                            "-Dclang=${CX_WINDOWS_CLANG}" "-Ddlltool=${CX_WINDOWS_DLLTOOL}"
+                            "-Dlinker=${CX_WINDOWS_LLD_LINK}" "-Dcase=${case}" "-Darch=${arch}"
+                            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/llvm_guest.cmake")
+                endforeach()
+            endfunction()
+            cx_windows_llvm_guest(console_language)
+            cx_windows_llvm_guest(crt_time32)
+            cx_windows_llvm_guest(private_ucrt)
+        endif()
+    endif()
+    if("ia64" IN_LIST _cx_windows_architectures)
+        add_executable(CXWindowsIA64PETests tests/test_ia64_pe.c)
+        target_compile_features(CXWindowsIA64PETests PRIVATE c_std_11)
+        target_link_libraries(CXWindowsIA64PETests PRIVATE xxemul::xxemul cdisasm::cdisasm)
+        add_test(NAME CXWindowsEmulator.IA64PE COMMAND CXWindowsIA64PETests)
+    endif()
 endif()
 install(FILES
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_7z.ds
@@ -95,6 +118,30 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     add_test(NAME CXWindowsEmulator.HexStream COMMAND CXWindowsEmulator "$<TARGET_FILE:CXWindowsHexStreamGuest>")
 
     foreach(runtime IN ITEMS MultiThreadedDLL MultiThreadedDebugDLL MultiThreaded)
+        set(target CXWindowsWideOutput${runtime}Guest)
+        add_executable(${target} tests/crt_wide_output_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.WideOutput.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/crt_wide_output.cmake")
+
+        set(target CXWindowsDescriptor${runtime}Guest)
+        add_executable(${target} tests/crt_descriptor_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.Descriptor.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/crt_descriptor.cmake")
+
+        set(target CXWindowsRedirectedStdin${runtime}Guest)
+        add_executable(${target} tests/redirected_stdin_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.RedirectedStdin.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dinput=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.in"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/redirected_stdin.cmake")
+
         set(target CXWindowsPrintf${runtime}Guest)
         add_executable(${target} tests/printf_text_guest.c)
         set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
@@ -102,6 +149,13 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
             "-Dcapture=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.out"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/printf_text.cmake")
+        set(target CXWindowsStreamText${runtime}Guest)
+        add_executable(${target} tests/stream_text_guest.cpp)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.StreamText.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dcapture=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.out"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/stream_text.cmake")
     endforeach()
 
     foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL MultiThreadedDebugDLL)
@@ -136,6 +190,15 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         endif()
     endforeach()
 
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL MultiThreadedDebugDLL)
+        set(target CXWindowsCommand${runtime}Guest)
+        add_executable(${target} tests/command_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.Command.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.work" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/command.cmake")
+    endforeach()
+
     # Static UCRT goes through GetStringTypeW. DLL builds import iswctype.
     foreach(runtime MultiThreaded MultiThreadedDLL MultiThreadedDebugDLL)
         set(target CXWindowsWideType${runtime}Guest)
@@ -143,6 +206,13 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
         add_test(NAME CXWindowsEmulator.WideType.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
     endforeach()
+
+    add_executable(CXWindowsManyModulesGuest tests/many_modules_guest.c)
+    set_property(TARGET CXWindowsManyModulesGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_link_libraries(CXWindowsManyModulesGuest PRIVATE user32 gdi32 advapi32 shell32 ole32 oleaut32 comctl32 comdlg32 version winmm ws2_32
+        shlwapi setupapi iphlpapi crypt32 bcrypt userenv winspool mpr imm32 wininet urlmon rpcrt4 uxtheme dwmapi msimg32 netapi32 wtsapi32
+        powrprof psapi)
+    add_test(NAME CXWindowsEmulator.ManyModules COMMAND CXWindowsEmulator "$<TARGET_FILE:CXWindowsManyModulesGuest>")
 
     function(cx_windows_api_guest name source)
         set(target "CXWindows${name}Guest")
@@ -195,6 +265,9 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     cx_windows_api_guest(LegacyTimers legacy_timers_guest.c)
     cx_windows_api_guest(GuestPipes guest_pipes_guest.c)
     cx_windows_api_guest(Fiber fiber_guest.c vcruntime)
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+        target_link_options(CXWindowsFiberGuest PRIVATE /SAFESEH:NO)
+    endif()
     cx_windows_api_guest(EditLines edit_lines_guest.c user32)
     cx_windows_api_guest(ScrollBar scroll_bar_guest.c user32)
     cx_windows_api_guest(DialogKeys dialog_keys_guest.c user32)

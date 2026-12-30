@@ -7,7 +7,8 @@ typedef void (__cdecl *clear_fn)(void *);
 typedef int (__cdecl *set_fn)(int);
 typedef int (__cdecl *get_fn)(void);
 
-static void *files[600];
+enum { max_streams = 8192, available = max_streams - 3 };
+static void *files[available];
 static const char path[] = "cx-stream-limit.tmp";
 
 static int check(HMODULE crt)
@@ -22,6 +23,7 @@ static int check(HMODULE crt)
     get_fn get_limit = (get_fn)GetProcAddress(crt, "_getmaxstdio");
     if (!open_file || !close_file || !read_char || !error || !eof || !clear || !set_limit || !get_limit) return 1;
 
+    if (get_limit() != 512) return 13;
     void *file = open_file(path, "w");
     if (!file || read_char(file) != -1 || !error(file) || eof(file)) return 2;
     clear(file);
@@ -41,7 +43,23 @@ static int check(HMODULE crt)
     for (unsigned i = 0; i < 600; ++i) {
         if (error(files[i]) || read_char(files[i]) != -1 || !eof(files[i]) || close_file(files[i])) return 11;
     }
-    return set_limit(512) == 512 ? 0 : 12;
+    if (set_limit(512) != 512) return 12;
+    if (set_limit(max_streams) != max_streams || get_limit() != max_streams) return 14;
+    /* Fill the table without requiring thousands of backing files. Exercise
+     * the last slot with a regular file, including its reuse after EOF. */
+    for (unsigned i = 0; i < available - 1; ++i) {
+        files[i] = open_file("NUL", "rb");
+        if (!files[i]) return 15;
+    }
+    file = open_file(path, "rb");
+    if (!file || open_file(path, "rb") || read_char(file) != -1 || !eof(file)) return 16;
+    if (set_limit(max_streams - 1) != -1 || get_limit() != max_streams || close_file(file)) return 17;
+    file = open_file(path, "rb");
+    if (!file || eof(file) || error(file) || close_file(file)) return 18;
+    for (unsigned i = 0; i < available - 1; ++i) {
+        if (close_file(files[i])) return 19;
+    }
+    return set_limit(512) == 512 && get_limit() == 512 ? 0 : 20;
 }
 
 void entry(void)
@@ -52,7 +70,7 @@ void entry(void)
     int status = check(LoadLibraryA("ucrtbase.dll"));
     if (!status) {
         status = check(LoadLibraryA("ucrtbased.dll"));
-        if (status) status += 15;
+        if (status) status += 32;
     }
     DeleteFileA(path);
     ExitProcess(status);
