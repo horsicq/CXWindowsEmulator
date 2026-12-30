@@ -116,6 +116,19 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         add_executable(${crt_target} tests/crt_md_exports_guest.c)
         set_property(TARGET ${crt_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
         add_test(NAME CXWindowsEmulator.CrtMdExports.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>")
+
+        if(NOT runtime STREQUAL "MultiThreadedDebugDLL")
+            set(loc_target CXWindowsLocaleNames${runtime}Guest)
+            add_executable(${loc_target} tests/locale_names_guest.cpp)
+            set_property(TARGET ${loc_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+            add_test(NAME CXWindowsEmulator.LocaleNames.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${loc_target}>")
+        endif()
+
+        set(wof_target CXWindowsWofstream${runtime}Guest)
+        add_executable(${wof_target} tests/wofstream_guest.cpp)
+        set_property(TARGET ${wof_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.Wofstream.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${wof_target}>")
+        set_tests_properties(CXWindowsEmulator.Wofstream.${runtime} PROPERTIES PASS_REGULAR_EXPRESSION "3 42")
         if(runtime STREQUAL "MultiThreadedDLL")
             add_test(NAME CXWindowsEmulator.CrtMdDeferredMissing.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>" call_missing)
             set_tests_properties(CXWindowsEmulator.CrtMdDeferredMissing.${runtime} PROPERTIES
@@ -196,6 +209,8 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     cx_windows_api_guest(MoveControl move_control_guest.c user32)
     cx_windows_api_guest(DirectoryChange dir_change_guest.c)
     cx_windows_api_guest(LegacyMsvcrt legacy_msvcrt_guest.c)
+    cx_windows_api_guest(VirtualProtect virtual_protect_guest.c)
+    cx_windows_api_guest(SidSecurity sid_security_guest.c advapi32)
     cx_windows_api_guest(IdnLocale idn_locale_guest.c normaliz)
     cx_windows_api_guest(NlsNonAscii nls_non_ascii_guest.c normaliz)
 endif()
