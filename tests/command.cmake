@@ -1,0 +1,18 @@
+# Run the guest with itself as cmd.exe in a system folder, in the root folder, and without an interpreter.
+file(REMOVE_RECURSE "${work}")
+foreach(place IN ITEMS Windows/System32/ "" none)
+    set(root "${work}/root")
+    file(REMOVE_RECURSE "${root}")
+    file(MAKE_DIRECTORY "${root}")
+    set(mode missing)
+    if(NOT place STREQUAL "none")
+        set(mode available)
+        file(MAKE_DIRECTORY "${root}/${place}")
+        configure_file("${guest}" "${root}/${place}cmd.exe" COPYONLY)
+    endif()
+    execute_process(COMMAND "${emulator}" --workdir "${root}" "${guest}" ${mode}
+        OUTPUT_VARIABLE output ERROR_VARIABLE output RESULT_VARIABLE result TIMEOUT 60)
+    if(NOT result STREQUAL "0" OR NOT output MATCHES "Commands passed")
+        message(FATAL_ERROR "cmd.exe in '${place}': exit ${result}\n${output}")
+    endif()
+endforeach()

@@ -1,0 +1,5 @@
+imports(kernel32 ExitProcess@4 GetStdHandle@4 GetModuleHandleA@4 GetProcAddress@8)
+imports(api-ms-win-crt-private-l1-1-0 _o__set_app_type _o_malloc _o_free _o__get_osfhandle _o__get_fmode _o__set_fmode _o_fabs)
+imports(api-ms-win-crt-runtime-l1-1-0 _set_app_type)
+imports(api-ms-win-crt-heap-l1-1-0 malloc free)
+imports(api-ms-win-crt-stdio-l1-1-0 _get_osfhandle _get_fmode _set_fmode)

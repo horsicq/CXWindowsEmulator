@@ -1,0 +1,35 @@
+# Build an SDK-free guest for one architecture. Every CTest has its own directory.
+set(dir "${CMAKE_CURRENT_BINARY_DIR}/guest-${case}-${arch}")
+file(MAKE_DIRECTORY "${dir}")
+if(arch STREQUAL "i686")
+    set(machine i386)
+else()
+    set(machine i386:x86-64)
+endif()
+
+function(run)
+    execute_process(COMMAND ${ARGV} WORKING_DIRECTORY "${dir}" TIMEOUT 30
+                    RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT status STREQUAL "0" OR err MATCHES "xxemul API stub|unsupported instruction")
+        message(FATAL_ERROR "${case} (${arch}) failed (${status})\n${out}\n${err}")
+    endif()
+endfunction()
+
+function(imports dll)
+    set(def "LIBRARY ${dll}.dll\nEXPORTS\n")
+    foreach(symbol IN LISTS ARGN)
+        if(NOT arch STREQUAL "i686")
+            string(REGEX REPLACE "@[0-9]+$" "" symbol "${symbol}")
+        endif()
+        string(APPEND def "${symbol}\n")
+    endforeach()
+    file(WRITE "${dir}/${dll}.def" "${def}")
+    run("${dlltool}" -m "${machine}" -k -d "${dll}.def" -l "${dll}.lib")
+    set(libs ${libs} "${dll}.lib" PARENT_SCOPE)
+endfunction()
+
+include("${CMAKE_CURRENT_LIST_DIR}/${case}.cmake")
+run("${clang}" "--target=${arch}-pc-windows-msvc" -O1 -ffreestanding -fno-stack-protector
+    -c "${CMAKE_CURRENT_LIST_DIR}/${case}_guest.c" -o guest.obj)
+run("${linker}" /threads:1 /entry:entry /nodefaultlib /subsystem:console /out:guest.exe guest.obj ${libs})
+run("${emulator}" --workdir . guest.exe)
