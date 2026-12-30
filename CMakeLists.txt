@@ -104,11 +104,23 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/printf_text.cmake")
     endforeach()
 
-    foreach(runtime IN ITEMS MultiThreadedDLL MultiThreadedDebugDLL)
-        set(target CXWindowsFormatter${runtime}Guest)
-        add_executable(${target} tests/formatter_lookup_guest.c)
-        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
-        add_test(NAME CXWindowsEmulator.Formatter.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL MultiThreadedDebugDLL)
+        if(NOT runtime STREQUAL "MultiThreaded")
+            set(target CXWindowsFormatter${runtime}Guest)
+            add_executable(${target} tests/formatter_lookup_guest.c)
+            set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+            add_test(NAME CXWindowsEmulator.Formatter.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+        endif()
+
+        set(crt_target CXWindowsCrtMdExports${runtime}Guest)
+        add_executable(${crt_target} tests/crt_md_exports_guest.c)
+        set_property(TARGET ${crt_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.CrtMdExports.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>")
+        if(runtime STREQUAL "MultiThreadedDLL")
+            add_test(NAME CXWindowsEmulator.CrtMdDeferredMissing.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>" call_missing)
+            set_tests_properties(CXWindowsEmulator.CrtMdDeferredMissing.${runtime} PROPERTIES
+                PASS_REGULAR_EXPRESSION "unsupported instruction.*_set_printf_count_output")
+        endif()
     endforeach()
 
     # Static UCRT goes through GetStringTypeW. DLL builds import iswctype.
@@ -185,4 +197,5 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     cx_windows_api_guest(DirectoryChange dir_change_guest.c)
     cx_windows_api_guest(LegacyMsvcrt legacy_msvcrt_guest.c)
     cx_windows_api_guest(IdnLocale idn_locale_guest.c normaliz)
+    cx_windows_api_guest(NlsNonAscii nls_non_ascii_guest.c normaliz)
 endif()
