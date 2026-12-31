@@ -14,6 +14,18 @@ static int write_lines(void)
 int main(int argc, char **argv)
 {
     DWORD count;
+    if (argc > 1 && argv[1][0] == 'n') {
+        int err = argv[1][1] == 'e';
+        HANDLE device = GetStdHandle(err ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
+        HANDLE other = GetStdHandle(err ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+        DWORD mode;
+        if (GetFileType(device) != FILE_TYPE_CHAR || !_isatty(err ? 2 : 1)) return 15;
+        if (GetFileType(other) != FILE_TYPE_DISK || _isatty(err ? 1 : 2)) return 16;
+        if (GetConsoleMode(device, &mode) || GetLastError() != ERROR_INVALID_HANDLE) return 17;
+        if (WriteConsoleA(device, "x", 1, &count, NULL) || WriteConsoleW(device, L"x", 1, &count, NULL)) return 18;
+        if (!WriteFile(device, "x", 1, &count, NULL) || count != 1) return 19;
+        return 0;
+    }
     if (argc > 1 && argv[1][0] == 'c') {
         /* Native pipe consumer. Preserve CR and LF independently. */
         char bytes[128];

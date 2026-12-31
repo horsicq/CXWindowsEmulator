@@ -3,8 +3,22 @@
 #include <stdio.h>
 #include <wchar.h>
 
-int main(void)
+#include <windows.h>
+
+int main(int argc, char **argv)
 {
+    if (argc > 1 && argv[1][0] == 'p') {
+        STARTUPINFOA si = {sizeof(si)};
+        PROCESS_INFORMATION pi;
+        DWORD code;
+        char command[] = "child.exe";
+        if (!CreateProcessA(NULL, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) return 14;
+        if (WaitForSingleObject(pi.hProcess, 10000) != WAIT_OBJECT_0 ||
+            !GetExitCodeProcess(pi.hProcess, &code)) return 15;
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return (int)code;
+    }
     FILE *f = fopen("wide.txt", "w");
     if (!f) return 1;
     errno = 0;

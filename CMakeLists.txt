@@ -37,11 +37,15 @@ if(BUILD_TESTING)
                 endforeach()
             endfunction()
             cx_windows_llvm_guest(console_language)
+            cx_windows_llvm_guest(console_input_exe)
             cx_windows_llvm_guest(heap_policy)
+            cx_windows_llvm_guest(exe_directory)
             cx_windows_llvm_guest(crt_time32)
             cx_windows_llvm_guest(crt_decimal_point)
             cx_windows_llvm_guest(initial_narrow_environment)
             cx_windows_llvm_guest(private_ucrt)
+            cx_windows_llvm_guest(dll_shutdown)
+            cx_windows_llvm_guest(extraction_manifest)
         endif()
     endif()
     if("ia64" IN_LIST _cx_windows_architectures)
@@ -71,6 +75,7 @@ install(FILES
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Pantaray_QSetup.ds
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Setup_Factory.ds
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/installer_Smart_Install_Maker.ds
+    ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_Vise_QuickTime.ds
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_WinImage.ds
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_WinRAR.ds
     ${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/PE/sfx_ZipCentral_SFX.ds
@@ -116,6 +121,19 @@ endif()
 if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
    CMAKE_C_COMPILER_ARCHITECTURE_ID MATCHES "^(X86|x64)$")
     enable_language(CXX)
+    set(target CXWindowsLocaleFallbackGuest)
+    add_executable(${target} tests/locale_fallback_guest.cpp)
+    set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
+    string(REPEAT "a" 255 long_locale)
+    foreach(name IN ITEMS nosuch-locale-xyz fr-FR)
+        add_test(NAME CXWindowsEmulator.LocaleFallback.${name}
+            COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>" "${name}" caught)
+    endforeach()
+    add_test(NAME CXWindowsEmulator.LocaleFallback.Long
+        COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>" "${long_locale}" caught)
+    add_test(NAME CXWindowsEmulator.LocaleFallback.de-DE
+        COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>" de-DE 1.234.567)
+
     add_executable(CXWindowsHexStreamGuest tests/hex_stream_guest.cpp)
     set_property(TARGET CXWindowsHexStreamGuest PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
     add_test(NAME CXWindowsEmulator.HexStream COMMAND CXWindowsEmulator "$<TARGET_FILE:CXWindowsHexStreamGuest>")
@@ -136,6 +154,14 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
             "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/crt_descriptor.cmake")
+
+        set(target CXWindowsFreopenStd${runtime}Guest)
+        add_executable(${target} tests/freopen_std_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.FreopenStd.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/freopen_std.cmake")
 
         set(target CXWindowsRedirectedStdin${runtime}Guest)
         add_executable(${target} tests/redirected_stdin_guest.c)
@@ -174,6 +200,16 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         set_property(TARGET ${crt_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
         add_test(NAME CXWindowsEmulator.CrtMdExports.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>")
 
+        set(ucrt_misc_target CXWindowsUcrtMisc${runtime}Guest)
+        add_executable(${ucrt_misc_target} tests/ucrt_misc_guest.c)
+        set_property(TARGET ${ucrt_misc_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.UcrtMisc.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${ucrt_misc_target}>")
+        if(runtime STREQUAL "MultiThreadedDebugDLL")
+            add_test(NAME CXWindowsEmulator.UcrtUnimplemented.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${ucrt_misc_target}>" unimplemented)
+            set_tests_properties(CXWindowsEmulator.UcrtUnimplemented.${runtime} PROPERTIES
+                PASS_REGULAR_EXPRESSION "unsupported instruction.*c16rtomb")
+        endif()
+
         if(NOT runtime STREQUAL "MultiThreadedDebugDLL")
             set(loc_target CXWindowsLocaleNames${runtime}Guest)
             add_executable(${loc_target} tests/locale_names_guest.cpp)
@@ -185,6 +221,16 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
             add_test(NAME CXWindowsEmulator.StreamLocales.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
         endif()
+
+        set(target CXWindowsLocaleInput${runtime}Guest)
+        add_executable(${target} tests/locale_input_guest.cpp)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.LocaleInput.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+
+        set(target CXWindowsLocaleDecimal${runtime}Guest)
+        add_executable(${target} tests/locale_decimal_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.LocaleDecimal.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
 
         set(wof_target CXWindowsWofstream${runtime}Guest)
         add_executable(${wof_target} tests/wofstream_guest.cpp)
@@ -221,6 +267,31 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         shlwapi setupapi iphlpapi crypt32 bcrypt userenv winspool mpr imm32 wininet urlmon rpcrt4 uxtheme dwmapi msimg32 netapi32 wtsapi32
         powrprof psapi)
     add_test(NAME CXWindowsEmulator.ManyModules COMMAND CXWindowsEmulator "$<TARGET_FILE:CXWindowsManyModulesGuest>")
+
+    add_library(CXWindowsDllReloadAMtGuest SHARED tests/dll_reload_dll_guest.c)
+    set_property(TARGET CXWindowsDllReloadAMtGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_compile_definitions(CXWindowsDllReloadAMtGuest PRIVATE DLL_VALUE=7)
+
+    add_library(CXWindowsDllReloadBMtGuest SHARED tests/dll_reload_dll_guest.c)
+    set_property(TARGET CXWindowsDllReloadBMtGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_compile_definitions(CXWindowsDllReloadBMtGuest PRIVATE DLL_VALUE=11)
+
+    add_library(CXWindowsDllReloadAMdGuest SHARED tests/dll_reload_dll_guest.c)
+    set_property(TARGET CXWindowsDllReloadAMdGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+    target_compile_definitions(CXWindowsDllReloadAMdGuest PRIVATE DLL_VALUE=7)
+
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL)
+        set(target CXWindowsDllReload${runtime}Guest)
+        add_executable(${target} tests/dll_reload_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.DllReload.${runtime}
+            COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>"
+                "$<TARGET_FILE:CXWindowsDllReloadAMtGuest>"
+                "$<TARGET_FILE:CXWindowsDllReloadBMtGuest>"
+                "$<TARGET_FILE:CXWindowsDllReloadAMdGuest>")
+        set_tests_properties(CXWindowsEmulator.DllReload.${runtime} PROPERTIES
+            PASS_REGULAR_EXPRESSION "ADADADADADADADADADADADADADADADADADADADADADADADADADADADADADADADADADADADOK")
+    endforeach()
 
     function(cx_windows_api_guest name source)
         set(target "CXWindows${name}Guest")
@@ -270,6 +341,16 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     cx_windows_api_guest(FileFunctions file_functions_guest.c)
     cx_windows_api_guest(ReadOnlyCreate readonly_create_guest.c)
     cx_windows_api_guest(StandardHandles standard_handles_guest.c)
+
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL)
+        set(target CXWindowsChildStdHandles${runtime}Guest)
+        add_executable(${target} tests/child_std_handles_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.ChildStdHandles.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/child_std_handles.cmake")
+    endforeach()
     cx_windows_api_guest(LegacyTimers legacy_timers_guest.c)
     cx_windows_api_guest(GuestPipes guest_pipes_guest.c)
     cx_windows_api_guest(Fiber fiber_guest.c vcruntime)

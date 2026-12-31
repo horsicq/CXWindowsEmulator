@@ -25,3 +25,14 @@ foreach(kind IN ITEMS file pipe)
         message(FATAL_ERROR "${kind} printf C/de-DE exited ${result}, stdout hex ${actual}")
     endif()
 endforeach()
+
+if(WIN32)
+    execute_process(COMMAND "${emulator}" "${guest}" nout OUTPUT_FILE NUL ERROR_FILE "${capture}"
+        RESULT_VARIABLE out TIMEOUT 20)
+    execute_process(COMMAND "${emulator}" "${guest}" nerr OUTPUT_FILE "${capture}" ERROR_FILE NUL
+        RESULT_VARIABLE err TIMEOUT 20)
+    file(REMOVE "${capture}")
+    if(NOT out STREQUAL "0" OR NOT err STREQUAL "0")
+        message(FATAL_ERROR "NUL classification failed for stdout (${out}) or stderr (${err})")
+    endif()
+endif()

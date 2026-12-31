@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <windows.h>
 #ifdef _DEBUG
 #include <crtdbg.h>
 #endif
@@ -44,5 +45,16 @@ int main(void)
     if (fputs("last", attached) < 0) return 10;
     if (_fcloseall() != 3 || _fcloseall() != 0 || _flushall() != 3) return 11;
     if (_write(fd, "d", 1) != 1 || _close(fd)) return 12;
+    for (int dest = 1; dest <= 2; ++dest) {
+        DWORD which = dest == 1 ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE;
+        DWORD written = 0;
+        int saved = _dup(dest);
+        fd = _open(dest == 1 ? "out.bin" : "err.bin", flags, mode);
+        if (saved < 0 || fd < 0 || _dup2(fd, dest) || _close(fd)) return 13;
+        if (GetStdHandle(which) != (HANDLE)_get_osfhandle(dest)) return 14;
+        if (!WriteFile(GetStdHandle(which), "api\n", 4, &written, NULL) || written != 4) return 15;
+        if (_write(dest, "crt", 3) != 3 || _dup2(saved, dest) || _close(saved)) return 16;
+        if (GetStdHandle(which) != (HANDLE)_get_osfhandle(dest)) return 17;
+    }
     return 0;
 }
