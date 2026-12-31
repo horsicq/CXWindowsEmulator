@@ -210,6 +210,11 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
                 PASS_REGULAR_EXPRESSION "unsupported instruction.*c16rtomb")
         endif()
 
+        set(isatty_target CXWindowsIsattyNul${runtime}Guest)
+        add_executable(${isatty_target} tests/isatty_nul_guest.c)
+        set_property(TARGET ${isatty_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.IsattyNul.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${isatty_target}>")
+
         if(NOT runtime STREQUAL "MultiThreadedDebugDLL")
             set(loc_target CXWindowsLocaleNames${runtime}Guest)
             add_executable(${loc_target} tests/locale_names_guest.cpp)
@@ -350,6 +355,14 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
             "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/child_std_handles.cmake")
+
+        set(nul_target CXWindowsChildNulHandles${runtime}Guest)
+        add_executable(${nul_target} tests/child_nul_handles_guest.c)
+        set_property(TARGET ${nul_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.ChildNulHandles.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${nul_target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${nul_target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/child_nul_handles.cmake")
     endforeach()
     cx_windows_api_guest(LegacyTimers legacy_timers_guest.c)
     cx_windows_api_guest(GuestPipes guest_pipes_guest.c)
