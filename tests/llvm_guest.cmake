@@ -33,3 +33,6 @@ run("${clang}" "--target=${arch}-pc-windows-msvc" -O1 -ffreestanding -fno-stack-
     -c "${CMAKE_CURRENT_LIST_DIR}/${case}_guest.c" -o guest.obj)
 run("${linker}" /threads:1 /entry:entry /nodefaultlib /subsystem:console /out:guest.exe guest.obj ${libs})
 run("${emulator}" --workdir . guest.exe)
+if(COMMAND check_guest)
+    check_guest()
+endif()

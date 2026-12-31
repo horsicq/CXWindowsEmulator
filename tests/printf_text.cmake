@@ -7,3 +7,21 @@ set(binary "620a750a660a770a0a780a")
 if(NOT result STREQUAL "0" OR NOT actual STREQUAL "${text}${binary}0d0a0d0d0a770a")
     message(FATAL_ERROR "printf text/binary and WriteFile check exited ${result}, stdout hex ${actual}")
 endif()
+
+# In a non-C locale the static CRT uses a separate writer for consoles.
+foreach(kind IN ITEMS file pipe)
+    if(kind STREQUAL "pipe")
+        execute_process(COMMAND "${emulator}" "${guest}" pipe COMMAND "${guest}" copy
+            OUTPUT_FILE "${capture}" RESULTS_VARIABLE result TIMEOUT 20)
+        set(expected "0;0")
+    else()
+        execute_process(COMMAND "${emulator}" "${guest}" file
+            OUTPUT_FILE "${capture}" RESULT_VARIABLE result TIMEOUT 20)
+        set(expected "0")
+    endif()
+    file(READ "${capture}" actual HEX)
+    file(REMOVE "${capture}")
+    if(NOT result STREQUAL expected OR NOT actual STREQUAL "312e35300d0a312c35300d0a")
+        message(FATAL_ERROR "${kind} printf C/de-DE exited ${result}, stdout hex ${actual}")
+    endif()
+endforeach()

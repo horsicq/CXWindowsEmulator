@@ -11,6 +11,17 @@ int main(int argc, char **argv) {
         return _set_printf_count_output(1);
     }
 
+#if defined(_DLL) && defined(_DEBUG)
+    if (_set_printf_count_output(1) != 0 || _set_printf_count_output(0) != 1) return 37;
+    if (_get_printf_count_output() || _set_printf_count_output(-1) != 0 ||
+        _get_printf_count_output() != 1 || _set_printf_count_output(1) != 1) return 38;
+    int count = -1;
+    char counted[8];
+    if (snprintf(counted, sizeof(counted), "ab%ncd", &count) != 4 ||
+        count != 2 || strcmp(counted, "abcd") != 0) return 39;
+    if (_set_printf_count_output(0) != 1 || _get_printf_count_output()) return 40;
+#endif
+
     char buf[] = "abc";
     if (strcmp(_strrev(buf), "cba") != 0) return 1;
 
