@@ -1,0 +1,30 @@
+# The DEP choice of the Options window: it applies to the guest, is saved, is
+# loaded at the next start, and yields to --windows-dep.
+set(ENV{APPDATA} "${work}")
+set(ENV{CX_RETRO_SMOKE_SETTINGS} 1)
+set(options "${work}/CXEmulator/options-CXWindowsEmulator.txt")
+file(REMOVE_RECURSE "${work}")
+file(MAKE_DIRECTORY "${work}")
+
+function(run script expected_mode guest_word saved)
+    set(ENV{CX_RETRO_SMOKE_OPTIONS} "${script}")
+    execute_process(COMMAND "${desktop}" "${gui}" --smoke-test ${ARGN} "${guest}" ${guest_word}
+        OUTPUT_VARIABLE output ERROR_VARIABLE error RESULT_VARIABLE result TIMEOUT 90)
+    set(file "")
+    if(EXISTS "${options}")
+        file(READ "${options}" file)
+    endif()
+    string(REGEX MATCH "dep=[a-z]+" found "${file}")
+    if(NOT result STREQUAL "0" OR NOT error MATCHES "DEP \\* ${expected_mode}" OR NOT found STREQUAL saved)
+        message(FATAL_ERROR "${script} ${ARGN}: exit ${result}, saved '${found}'\n${output}\n${error}")
+    endif()
+endfunction()
+
+run("list" "Auto" blocked "")
+run("list dep=off" "Auto" allowed "dep=off")
+run("list" "Off" allowed "dep=off")
+run("list" "On" blocked "dep=off" --windows-dep on)
+run("list dep=on" "Off" blocked "dep=on")
+run("list" "On" blocked "dep=on")
+run("list dep=auto" "On" blocked "")
+run("list" "Auto" blocked "")
