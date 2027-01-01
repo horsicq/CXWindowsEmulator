@@ -171,6 +171,22 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "-Dinput=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.in"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/redirected_stdin.cmake")
 
+        set(target CXWindowsStandardStreams${runtime}Guest)
+        add_executable(${target} tests/standard_streams_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.StandardStreams.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/standard_streams.cmake")
+
+        set(target CXWindowsWideBinary${runtime}Guest)
+        add_executable(${target} tests/wide_binary_guest.cpp)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.WideBinary.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dcapture=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.out"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/wide_binary.cmake")
+
         set(target CXWindowsPrintf${runtime}Guest)
         add_executable(${target} tests/printf_text_guest.c)
         set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
@@ -199,6 +215,8 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         add_executable(${crt_target} tests/crt_md_exports_guest.c)
         set_property(TARGET ${crt_target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
         add_test(NAME CXWindowsEmulator.CrtMdExports.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>")
+        # The guests use the same file name.
+        set_tests_properties(CXWindowsEmulator.CrtMdExports.${runtime} PROPERTIES RESOURCE_LOCK crt_md_wide)
 
         set(ucrt_misc_target CXWindowsUcrtMisc${runtime}Guest)
         add_executable(${ucrt_misc_target} tests/ucrt_misc_guest.c)
@@ -245,7 +263,7 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
         if(runtime STREQUAL "MultiThreadedDLL")
             add_test(NAME CXWindowsEmulator.CrtMdDeferredMissing.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${crt_target}>" call_missing)
             set_tests_properties(CXWindowsEmulator.CrtMdDeferredMissing.${runtime} PROPERTIES
-                PASS_REGULAR_EXPRESSION "unsupported instruction.*_set_printf_count_output")
+                PASS_REGULAR_EXPRESSION "unsupported instruction.*_heapmin")
         endif()
     endforeach()
 
@@ -257,6 +275,146 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
             "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.work" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/command.cmake")
     endforeach()
+
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL MultiThreadedDebugDLL)
+        set(target CXWindowsCrtFunctions${runtime}Guest)
+        add_executable(${target} tests/crt_functions_guest.c)
+        target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.CrtFunctions.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+    endforeach()
+
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL)
+        set(target CXWindowsPageProtection${runtime}Guest)
+        add_executable(${target} tests/page_protection_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.PageProtection.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+
+        set(target CXWindowsStdoutBuffer${runtime}Guest)
+        add_executable(${target} tests/stdout_buffer_guest.c)
+        target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.StdoutBuffer.${runtime} COMMAND CXWindowsEmulator --workdir "$<TARGET_FILE_DIR:${target}>" "$<TARGET_FILE:${target}>")
+        # The text is shown although the emulator stops before the program ends.
+        # A static runtime keeps its buffer in the memory of the program.
+        if(runtime STREQUAL "MultiThreadedDLL")
+            add_test(NAME CXWindowsEmulator.StdoutStop.${runtime} COMMAND CXWindowsEmulator --max-steps 100000 "$<TARGET_FILE:${target}>" stop)
+            set_tests_properties(CXWindowsEmulator.StdoutStop.${runtime} PROPERTIES PASS_REGULAR_EXPRESSION "first\r?\nsecond")
+        endif()
+
+        set(target CXWindowsTlsExitThread${runtime}Guest)
+        add_executable(${target} tests/tls_exit_thread_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.TlsExitThread.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+
+        set(target CXWindowsExecuteOnly${runtime}Guest)
+        add_executable(${target} tests/execute_only_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        target_link_options(${target} PRIVATE /SECTION:.text,E)
+        add_test(NAME CXWindowsEmulator.ExecuteOnly.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+    endforeach()
+
+    # Windows lets a 32-bit program without NX_COMPAT run code from data pages.
+    foreach(compat IN ITEMS Nx NoNx)
+        set(target CXWindowsDataExecution${compat}Guest)
+        add_executable(${target} tests/data_execution_guest.c)
+        target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
+        set(auto blocked)
+        if(compat STREQUAL "NoNx" AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+            target_link_options(${target} PRIVATE /NXCOMPAT:NO)
+            set(auto allowed)
+        endif()
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Default COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>" ${auto})
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Auto COMMAND CXWindowsEmulator --windows-dep auto "$<TARGET_FILE:${target}>" ${auto})
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Off COMMAND CXWindowsEmulator --windows-dep off "$<TARGET_FILE:${target}>" allowed)
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.On COMMAND CXWindowsEmulator --windows-dep on "$<TARGET_FILE:${target}>" blocked)
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Child COMMAND CXWindowsEmulator --windows-dep off "$<TARGET_FILE:${target}>" allowed child)
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Script COMMAND CXWindowsEmulator
+            --script "${CMAKE_CURRENT_SOURCE_DIR}/tests/data_execution.ds" "$<TARGET_FILE:${target}>" allowed)
+    endforeach()
+    add_test(NAME CXWindowsEmulator.DataExecution.Hint COMMAND "${CMAKE_COMMAND}"
+        "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:CXWindowsDataExecutionNxGuest>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/data_execution_hint.cmake")
+
+    add_executable(CXWindowsProcessExitEntryGuest tests/process_exit_guest.c)
+    target_compile_definitions(CXWindowsProcessExitEntryGuest PRIVATE BUILD_ENTRY)
+    target_compile_options(CXWindowsProcessExitEntryGuest PRIVATE /GS- /RTC-)
+    target_link_options(CXWindowsProcessExitEntryGuest PRIVATE /ENTRY:go)
+    foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL)
+        set(target CXWindowsProcessExit${runtime}Guest)
+        add_library(${target}Dll MODULE tests/process_exit_guest.c)
+        target_compile_definitions(${target}Dll PRIVATE BUILD_DLL)
+        set_target_properties(${target}Dll PROPERTIES OUTPUT_NAME process_exit PREFIX ""
+            LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}"
+            MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_executable(${target} tests/process_exit_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.ProcessExit.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dentry=$<TARGET_FILE:CXWindowsProcessExitEntryGuest>" "-Ddll=$<TARGET_FILE:${target}Dll>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/process_exit.cmake")
+    endforeach()
+
+    # The pages of real installers, answered by the scripts for them.
+    add_executable(CXWindowsInstallerPagesGuest tests/installer_pages_guest.c)
+    set_property(TARGET CXWindowsInstallerPagesGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_link_libraries(CXWindowsInstallerPagesGuest PRIVATE user32 comctl32)
+    foreach(script IN ITEMS ClickTeam CreateInstall)
+        string(TOLOWER "${script}" mode)
+        add_test(NAME CXWindowsEmulator.InstallerPages.${script} COMMAND CXWindowsEmulator --max-steps 0
+            --workdir "$<TARGET_FILE_DIR:CXWindowsInstallerPagesGuest>"
+            --ui-script "${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/installer_${script}.ds"
+            --script-options "TIMEOUT_MS=60000; SAVE_REGISTRY=false" "$<TARGET_FILE:CXWindowsInstallerPagesGuest>" ${mode})
+    endforeach()
+
+    # A child program and a library on a mounted drive.
+    add_library(CXWindowsChildPathLibrary MODULE tests/child_path_library.c)
+    add_executable(CXWindowsChildPathGuest tests/child_path_guest.c)
+    set_property(TARGET CXWindowsChildPathLibrary CXWindowsChildPathGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_compile_definitions(CXWindowsChildPathGuest PRIVATE _CRT_SECURE_NO_WARNINGS)
+    set_target_properties(CXWindowsChildPathLibrary CXWindowsChildPathGuest PROPERTIES PREFIX "" OUTPUT_NAME child_path
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/child_path" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/child_path")
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/child_path_drive")
+    add_test(NAME CXWindowsEmulator.ChildPath COMMAND CXWindowsEmulator
+        --workdir "$<TARGET_FILE_DIR:CXWindowsChildPathGuest>" --mount "F=${CMAKE_CURRENT_BINARY_DIR}/child_path_drive"
+        "$<TARGET_FILE:CXWindowsChildPathGuest>" F: "C:\\$<TARGET_FILE_NAME:CXWindowsChildPathLibrary>")
+
+    # Programs whose output was recorded on Windows, for 64-bit guests.
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        file(GLOB sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_output/*.c")
+        foreach(source IN LISTS sources)
+            get_filename_component(case "${source}" NAME_WE)
+            set(target CXWindowsOutput_${case}_Guest)
+            add_executable(${target} "${source}")
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_output/${case}.rc")
+                target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_output/${case}.rc")
+            endif()
+            set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+            target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
+            target_link_libraries(${target} PRIVATE user32 gdi32 advapi32 ole32 oleaut32 uuid)
+            add_test(NAME CXWindowsEmulator.WindowsOutput.${case} COMMAND "${CMAKE_COMMAND}"
+                "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+                "-Dexpected=${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_output/${case}.txt"
+                "-Ddirectory=${CMAKE_CURRENT_BINARY_DIR}/windows_output/${case}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_output.cmake")
+        endforeach()
+    endif()
+
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_executable(CXWindowsExtractionReportGuest tests/extraction_report_guest.c)
+        set_property(TARGET CXWindowsExtractionReportGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+        target_link_libraries(CXWindowsExtractionReportGuest PRIVATE advapi32)
+        add_test(NAME CXWindowsEmulator.ExtractionReport COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/extraction_report.py" "$<TARGET_FILE:CXWindowsEmulator>"
+            "$<TARGET_FILE:CXWindowsExtractionReportGuest>" "${CMAKE_CURRENT_BINARY_DIR}/extraction-report-$<CONFIG>")
+        set_tests_properties(CXWindowsEmulator.ExtractionReport PROPERTIES TIMEOUT 300)
+        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            add_test(NAME CXWindowsEmulator.CmdExe COMMAND "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmd_exe.py" "$<TARGET_FILE:CXWindowsEmulator>" "${CMAKE_CURRENT_BINARY_DIR}/cmd_exe")
+            set_tests_properties(CXWindowsEmulator.CmdExe PROPERTIES TIMEOUT 300)
+        endif()
+    endif()
 
     # Static UCRT goes through GetStringTypeW. DLL builds import iswctype.
     foreach(runtime MultiThreaded MultiThreadedDLL MultiThreadedDebugDLL)

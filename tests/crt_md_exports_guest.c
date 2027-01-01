@@ -2,13 +2,14 @@
 #include <malloc.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 #include <wchar.h>
 #include <wctype.h>
 
 int main(int argc, char **argv) {
     if (argc > 1 && strcmp(argv[1], "call_missing") == 0) {
-        return _set_printf_count_output(1);
+        return _heapmin();
     }
 
 #if defined(_DLL) && defined(_DEBUG)
@@ -56,8 +57,6 @@ int main(int argc, char **argv) {
     if (system(NULL) != 0) return 8;
     errno = 0;
     if (system("echo hi") != -1 || errno != ENOENT) return 9;
-    errno = 0;
-    if (_popen("echo hi", "r") != NULL || errno != ENOENT) return 19;
 #endif
 
     FILE *f = fopen("crt_md_wide.tmp", "w+b");

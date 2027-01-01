@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 hors<horsicq@gmail.com> */
 #define _CRT_SECURE_NO_WARNINGS
+#include <crtdbg.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,15 +70,26 @@ static int available(void)
     return 0;
 }
 
+static int invalid_calls;
+
+static void __cdecl invalid(const wchar_t *expression, const wchar_t *function, const wchar_t *file, unsigned line, uintptr_t reserved)
+{
+    (void)expression; (void)function; (void)file; (void)line; (void)reserved;
+    ++invalid_calls;
+}
+
 static int missing(void)
 {
     CHECK(system(NULL) == 0);
     errno = 0;
     CHECK(system("exit 5") == -1 && errno == ENOENT);
-#ifdef _DLL
-    /* The static UCRT closes a descriptor twice here and stops, on Windows too. */
-    CHECK(_popen("echo hi", "r") == NULL);
+    /* The UCRT closes the descriptor twice. Without a handler Windows ends the program. */
+    _set_invalid_parameter_handler(invalid);
+#ifdef _DEBUG
+    _CrtSetReportMode(_CRT_ASSERT, 0);
 #endif
+    errno = 0;
+    CHECK(_popen("echo hi", "r") == NULL && errno == EBADF && invalid_calls == 1);
     return 0;
 }
 
