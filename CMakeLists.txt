@@ -243,6 +243,11 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             add_executable(${target} tests/stream_locales_guest.cpp)
             set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
             add_test(NAME CXWindowsEmulator.StreamLocales.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
+
+            set(target CXWindowsTextServices${runtime}Guest)
+            add_executable(${target} tests/text_services_guest.c)
+            set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+            add_test(NAME CXWindowsEmulator.TextServices.${runtime} COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>")
         endif()
 
         set(target CXWindowsLocaleInput${runtime}Guest)
@@ -325,6 +330,7 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             set(auto allowed)
         endif()
         add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Default COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>" ${auto})
+        add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Policy COMMAND CXWindowsEmulator "$<TARGET_FILE:${target}>" ${auto} policy)
         add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Auto COMMAND CXWindowsEmulator --windows-dep auto "$<TARGET_FILE:${target}>" ${auto})
         add_test(NAME CXWindowsEmulator.DataExecution.${compat}.Off COMMAND CXWindowsEmulator --windows-dep off "$<TARGET_FILE:${target}>" allowed)
         add_test(NAME CXWindowsEmulator.DataExecution.${compat}.On COMMAND CXWindowsEmulator --windows-dep on "$<TARGET_FILE:${target}>" blocked)
@@ -335,6 +341,15 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     add_test(NAME CXWindowsEmulator.DataExecution.Hint COMMAND "${CMAKE_COMMAND}"
         "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:CXWindowsDataExecutionNxGuest>"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/data_execution_hint.cmake")
+    if(TARGET CXWindowsEmulatorGUI)
+        add_executable(CXWindowsHiddenDesktop tests/hidden_desktop.c)
+        target_link_libraries(CXWindowsHiddenDesktop PRIVATE user32)
+        add_test(NAME CXWindowsEmulator.GuiDepSetting COMMAND "${CMAKE_COMMAND}"
+            "-Dgui=$<TARGET_FILE:CXWindowsEmulatorGUI>" "-Ddesktop=$<TARGET_FILE:CXWindowsHiddenDesktop>"
+            "-Dguest=$<TARGET_FILE:CXWindowsDataExecutionNxGuest>" "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/gui_dep_setting-$<CONFIG>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/gui_dep_setting.cmake")
+        set_tests_properties(CXWindowsEmulator.GuiDepSetting PROPERTIES TIMEOUT 600)
+    endif()
 
     add_executable(CXWindowsProcessExitEntryGuest tests/process_exit_guest.c)
     target_compile_definitions(CXWindowsProcessExitEntryGuest PRIVATE BUILD_ENTRY)
@@ -409,6 +424,15 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/extraction_report.py" "$<TARGET_FILE:CXWindowsEmulator>"
             "$<TARGET_FILE:CXWindowsExtractionReportGuest>" "${CMAKE_CURRENT_BINARY_DIR}/extraction-report-$<CONFIG>")
         set_tests_properties(CXWindowsEmulator.ExtractionReport PROPERTIES TIMEOUT 300)
+        foreach(runtime IN ITEMS MultiThreaded MultiThreadedDLL)
+            set(target CXWindowsStreamFiles${runtime}Guest)
+            add_executable(${target} tests/stream_files_guest.cpp)
+            target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
+            set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+            add_test(NAME CXWindowsEmulator.StreamFiles.${runtime} COMMAND "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/stream_files.py" "$<TARGET_FILE:CXWindowsEmulator>"
+                "$<TARGET_FILE:${target}>" "${CMAKE_CURRENT_BINARY_DIR}/stream-files-${runtime}-$<CONFIG>")
+        endforeach()
         if(CMAKE_SIZEOF_VOID_P EQUAL 8)
             add_test(NAME CXWindowsEmulator.CmdExe COMMAND "${Python3_EXECUTABLE}" -B
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmd_exe.py" "$<TARGET_FILE:CXWindowsEmulator>" "${CMAKE_CURRENT_BINARY_DIR}/cmd_exe")

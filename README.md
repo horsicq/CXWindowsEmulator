@@ -8,7 +8,7 @@ Run Windows PE32 (x86 and ARM32) and PE32+ (x86-64 and ARM64) programs with mode
 CXWindowsEmulator PROGRAM.EXE
 ```
 
-Like Windows, the emulator runs code from data pages only for 32-bit programs without `NX_COMPAT`. Packers such as FSG 1.33 need more: `--windows-dep off` always allows it, `--windows-dep on` never does, and `auto` is the default.
+Like Windows, the emulator runs code from data pages only for 32-bit programs without `NX_COMPAT`. Packers such as FSG 1.33 need more: `--windows-dep off` always allows it, `--windows-dep on` never does, and `auto` is the default. In the GUI the same choice is under Tools > Options > DEP; it is saved and used at every start, and the command line option takes its place for one run.
 
 Use `CXWindowsEmulatorTUI` for the terminal interface or `CXWindowsEmulatorGUI` for the desktop interface. The GUI displays supported guest windows and console output. Compatibility depends on the guest APIs and instructions used.
 
