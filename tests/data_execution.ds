@@ -1,0 +1,15 @@
+// The script's setting replaces what Windows would do.
+function getScriptInfo() { return { name: "Data execution test", version: "1.0.0" }; }
+function getDefaultOptions() { return 'DEP="off";'; }
+function init() {
+    var refused = false;
+    try { DEBUGGER.setWindowsDep("maybe"); } catch (e) { refused = true; }
+    if (!refused) throw "an unknown mode was accepted";
+    DEBUGGER.setWindowsDep(DEBUGGER.getOption("DEP"));
+    DEBUGGER.onExit(function() { if (DEBUGGER.exitCode() !== 0) throw "the guest failed: " + DEBUGGER.exitCode(); });
+    DEBUGGER.create(function() {
+        refused = false;
+        try { DEBUGGER.setWindowsDep("on"); } catch (e) { refused = true; }
+        if (!refused) throw "the mode changed after the start";
+    });
+}

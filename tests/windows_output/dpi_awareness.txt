@@ -1,0 +1,42 @@
+aware 0
+thread 6010 aw 0 dpi 96 valid 1 eq 1 0 0 0 0 0
+window 6010 aw 0 dpi 96 valid 1 eq 1 0 0 0 0 0
+dpi 96 0 96
+null window 0 1400
+pseudo 0 aw -1 dpi 0 valid 0 eq 0 0 0 0 0 0
+pseudo ffffffffffffffff aw 0 dpi 96 valid 1 eq 1 0 0 0 0 0
+pseudo fffffffffffffffe aw 1 dpi 96 valid 1 eq 0 1 0 0 0 0
+pseudo fffffffffffffffd aw 2 dpi 0 valid 1 eq 0 0 1 0 0 0
+pseudo fffffffffffffffc aw 2 dpi 0 valid 1 eq 0 0 0 1 0 0
+pseudo fffffffffffffffb aw 0 dpi 96 valid 1 eq 0 0 0 0 1 0
+pseudo fffffffffffffffa aw -1 dpi 0 valid 0 eq 0 0 0 0 0 0
+pseudo fffffffffffffff9 aw -1 dpi 0 valid 0 eq 0 0 0 0 0 0
+set -1 old 80006010 7
+ now 6010 aw 0 dpi 96 valid 1 eq 1 0 0 0 0 0
+ win 6010 aw 0 dpi 96 valid 1 eq 1 0 0 0 0 0
+ 96 96 aware 0
+set -2 old 6010 7
+ now 6011 aw 1 dpi 96 valid 1 eq 0 1 0 0 0 0
+ win 6011 aw 1 dpi 96 valid 1 eq 0 1 0 0 0 0
+ 96 96 aware 1
+set -3 old 6011 7
+ now 12 aw 2 dpi 0 valid 1 eq 0 0 1 0 0 0
+ win 12 aw 2 dpi 0 valid 1 eq 0 0 1 0 0 0
+ 96 96 aware 1
+set -4 old 12 7
+ now 22 aw 2 dpi 0 valid 1 eq 0 0 0 1 0 0
+ win 22 aw 2 dpi 0 valid 1 eq 0 0 0 1 0 0
+ 96 96 aware 1
+set -5 old 22 7
+ now 40006010 aw 0 dpi 96 valid 1 eq 0 0 0 0 1 0
+ win 40006010 aw 0 dpi 96 valid 1 eq 0 0 0 0 1 0
+ 96 96 aware 0
+set -6 old 0 87
+ now 40006010 aw 0 dpi 96 valid 1 eq 0 0 0 0 1 0
+ win 40006010 aw 0 dpi 96 valid 1 eq 0 0 0 0 1 0
+ 96 96 aware 0
+old window 6010 aw 0 dpi 96 valid 1 eq 1 0 0 0 0 0
+raw 1234 aw -1 dpi 0 valid 0 eq 0 0 0 0 0 0
+process 1 7
+process again 0 5
+aware 0 1

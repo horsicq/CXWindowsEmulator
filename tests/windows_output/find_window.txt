@@ -1,0 +1,21 @@
+FindWindowExA(p, 0, 0, 0): one 77
+FindWindowExA(p, a, 0, 0): two 77
+FindWindowExA(p, 0, "button", 0): one 77
+FindWindowExA(p, a, "Button", 0): three 77
+FindWindowExW(p, c, L"BUTTON", 0): one 77
+FindWindowExA(p, d, 0, 0): null 77
+FindWindowExA(p, 0, 0, "ONE"): one 77
+FindWindowExA(p, a, 0, "one"): one 77
+1
+FindWindowExA(p, 0, "EDIT", "one"): null 77
+FindWindowExA(p, 0, 0, "grand"): null 77
+FindWindowExA(a, 0, 0, 0): grand 77
+FindWindowExA(p, g, 0, 0): null 77
+FindWindowExA(p, p, 0, 0): null 77
+FindWindowExA((HWND)0x1234568, 0, 0, 0): null 1400
+FindWindowExA(p, (HWND)0x1234568, 0, 0): null 1400
+FindWindowExA(0, 0, "STATIC", "parent"): parent 77
+FindWindowExA(GetDesktopWindow(), 0, "STATIC", "parent"): parent 77
+FindWindowExA(0, 0, 0, "two"): null 77
+FindWindowExA(p, 0, "nosuchclass", 0): null 77
+FindWindowExA(p, 0, 0, ""): null 77

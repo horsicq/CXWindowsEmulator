@@ -1,0 +1,12 @@
+CreatePen(0, 1, 0): 1 0
+CreateSolidBrush(3): 2 0
+m: 10 0
+s: 3 0
+CreatePalette(&p): 5 0
+GetStockObject(SYSTEM_FONT): 6 0
+CreateCompatibleBitmap(s, 3, 3): 7 0
+CreateRectRgn(0, 0, 2, 2): 8 0
+GetStockObject(NULL_BRUSH): 2 0
+GetStockObject(BLACK_PEN): 1 0
+0: 0 6
+0x1234: 0 77

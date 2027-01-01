@@ -1,0 +1,43 @@
+dos 1 part a.txt  2 \??\<cur>\a.txt z
+freed 0 0 0
+dos 1 part y.txt  2 \??\C:\x\y.txt z
+freed 0 0 0
+dos 1 part (none)  2 \??\C:\z\ z
+freed 0 0 0
+dos 1 part b.txt  2 \??\<cur>\sub\b.txt z
+freed 0 0 0
+dos 1 part f  2 \??\UNC\srv\shr\f z
+freed 0 0 0
+dos 0 -
+dos 1 part q  2 \??\C:\dir\q z
+freed 0 0 0
+dos 1 part (none)  2 \??\NUL z
+freed 0 0 0
+dos 1 part b  2 \??\C:\a\.\b z
+freed 0 0 0
+rel 0  2 \??\<cur>\a.txt z
+rel 0  2 \??\C:\x\y.txt z
+relative 0 0
+rel 0  2 \??\C:\z\ z
+rel 0  2 \??\<cur>\sub\b.txt z
+rel 0  2 \??\UNC\srv\shr\f z
+rel c0000033 
+rel 0  2 \??\C:\dir\q z
+rel 0  2 \??\NUL z
+rel 0  2 \??\C:\a\.\b z
+asciiz 1  2 hello z
+bits -1 0 32 3
+open 0
+vol 0 type 7
+short c0000004
+disp 0
+gone 1
+open c0000034 dos 2
+bad c0000008
+doc 0 0 left 0
+doc 1 c0000121 left 1
+doc 2 c000000d left 1
+doc 3 0 left 0
+dir 0 left 0
+nul 15 pipe 11
+0=0 c0000022=5 c0000034=2 80000006=18 c0000999=317 c000007c=1008 

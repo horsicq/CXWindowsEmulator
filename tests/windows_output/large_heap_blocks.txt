@@ -1,0 +1,18 @@
+malloc 1 size 41943040
+realloc 1 1 2 size 62914560
+shrink 1 1000
+grow 1
+calloc 1 zero 1
+calloc again zero 1
+cycle 100
+HeapAlloc 1 zero 1 size 50331648 valid 1
+HeapReAlloc 1 9 3 tail 1 size 73400320
+validate 1
+free 1
+private 1 size 41943040
+destroy 1
+0 50 1 51 2 52 3 53 4 54 5 55 
+1 51 3 53 5 55 
+many bad 0
+regrown bad 0
+edge 520192

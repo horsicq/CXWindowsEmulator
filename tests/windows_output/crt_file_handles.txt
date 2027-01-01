@@ -1,0 +1,23 @@
+fd 3 same 1
+write 4 size 4
+binary read 4
+mode 8000
+close 0 handle open 4
+text 4000
+write 4 size 10
+invalid -1 errno 9
+zero -1 errno 9
+garbage -1 errno 9
+pipe 0 3 4
+w 3
+r 3
+flags 1
+eof 0
+pipe 0
+w 3
+bytes 4
+r 3
+flags 0
+null -1 errno 22
+both -1 errno 22 -1
+2 2 3 3 

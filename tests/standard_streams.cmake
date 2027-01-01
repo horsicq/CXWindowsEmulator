@@ -1,0 +1,36 @@
+file(REMOVE_RECURSE "${work}")
+file(MAKE_DIRECTORY "${work}")
+
+function(expect name result)
+    if(NOT result STREQUAL "0")
+        set(details "")
+        if(EXISTS "${work}/standard_streams.log")
+            file(READ "${work}/standard_streams.log" details)
+        endif()
+        message(FATAL_ERROR "${name} failed: ${result} ${details}")
+    endif()
+endfunction()
+
+foreach(sample IN ITEMS emit letters)
+    execute_process(COMMAND "${guest}" ${sample} OUTPUT_FILE "${work}/${sample}.in" RESULT_VARIABLE result)
+    expect(${sample} "${result}")
+endforeach()
+execute_process(COMMAND "${emulator}" "${guest}" console WORKING_DIRECTORY "${work}"
+    INPUT_FILE "${work}/emit.in" OUTPUT_FILE "${work}/out" ERROR_FILE "${work}/err" RESULT_VARIABLE result TIMEOUT 30)
+expect(console "${result}")
+file(READ "${work}/out" output)
+if(NOT output STREQUAL "")
+    message(FATAL_ERROR "CONOUT$ wrote into the redirected output: ${output}")
+endif()
+execute_process(COMMAND "${emulator}" "${guest}" file WORKING_DIRECTORY "${work}"
+    INPUT_FILE "${work}/letters.in" RESULT_VARIABLE result TIMEOUT 60)
+expect(file "${result}")
+execute_process(COMMAND "${emulator}" "${guest}" share WORKING_DIRECTORY "${work}"
+    INPUT_FILE "${work}/emit.in" RESULT_VARIABLE result TIMEOUT 60)
+expect("share file" "${result}")
+foreach(mode IN ITEMS pipe share)
+    execute_process(COMMAND "${guest}" emit COMMAND "${emulator}" "${guest}" ${mode} WORKING_DIRECTORY "${work}"
+        RESULT_VARIABLE result TIMEOUT 60)
+    expect("${mode} through a pipe" "${result}")
+endforeach()
+file(REMOVE_RECURSE "${work}")

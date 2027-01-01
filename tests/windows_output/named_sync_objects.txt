@@ -1,0 +1,27 @@
+create 1 0
+second 1 0
+again 1 183
+case 1 0
+prev two 1 2
+open 1 77
+prev one 1 1
+full 0 298
+open none 0 2
+open null 0 87
+open event 0 6
+open mutex none 0 2
+bad 0 87
+bad max 0 87
+ex 1 0
+wait 258 0 0
+exA 1 183
+mutex 1 0
+open mutex 1 77
+rel 0 1
+mutex flags 0 87
+ev 1 0
+wait 0 0
+ev2 1 0
+wait 258 0
+ev3 0 87
+ev again 1 183

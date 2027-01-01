@@ -1,0 +1,32 @@
+mkdir 1 0
+mkdir again 0 183
+mkdir missing 0 3
+attr 16 0
+plain attr 16 0
+dots 0 123
+create 1 0
+write 1 0
+find 1 0
+  f.txt
+  3
+full 1 0
+  0 1
+full dots 1 0
+  \b
+move 1 0
+copy 1 0
+setattr 1 0
+setattr 1 0
+del 1 0
+del again 0 2
+del 1 0
+free 1 0
+rmdir 1 0
+root 16 0
+type 3 0
+attr slash 0 123
+attr dots 0 123
+find slash 0 123
+del slash 0 123
+open slash 0 123
+unknown 0 3

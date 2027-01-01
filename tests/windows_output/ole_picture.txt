@@ -1,0 +1,95 @@
+7x5x1 +0 -1: 0 1
+ pos 82
+ handle 0 1 obj 1 7 5 0 type 0 1 w 0 185 h 0 132 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 070503 070503 000000 070503 000000 000000 000000 070503 070503
+ render2 0 000000 000000 070503 070503 070503
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+7x5x4 +0 -1: 0 1
+ pos 138
+ handle 0 1 obj 1 7 5 0 type 0 1 w 0 185 h 0 132 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 5b4127 070503 5b4127 3f2d1b 5b4127 46321e 2a1e12 3f2d1b 312315
+ render2 0 000000 000000 5b4127 5b4127 3f2d1b
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+7x5x8 +0 -1: 0 1
+ pos 1118
+ handle 0 1 obj 1 7 5 0 type 0 1 w 0 185 h 0 132 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 6725e3 c2660a 1da731 8f1dab ea5ed2 459ff9 b71573 12569a 6d97c1
+ render2 0 000000 000000 6725e3 6725e3 8f1dab
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+7x5x16 +0 -1: 0 1
+ pos 134
+ handle 0 1 obj 1 7 5 0 type 0 1 w 0 185 h 0 132 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 9c9408 d610de 009cad ff9c8c 31215a 63ad29 5aad08 9429de c6b5ad
+ render2 0 000000 000000 9c9408 9c9408 ff9c8c
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+7x5x24 +0 -1: 0 1
+ pos 174
+ handle 0 1 obj 1 7 5 0 type 0 1 w 0 185 h 0 132 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 fbeee1 221508 493c2f c3b6a9 eaddd0 1104f7 8b7e71 b2a598 d9ccbf
+ render2 0 000000 000000 fbeee1 fbeee1 c3b6a9
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+7x5x32 +0 -1: 0 1
+ pos 194
+ handle 0 1 obj 1 7 5 0 type 0 1 w 0 185 h 0 132 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 cbbeb1 fff2e5 332619 5f5245 938679 c7baad f3e6d9 271a0d 5b4e41
+ render2 0 000000 000000 cbbeb1 cbbeb1 5f5245
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+3x4x24 +30 -1: 0 1
+ pos 132
+ handle 0 1 obj 1 3 4 0 type 0 1 w 0 79 h 0 106 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 efe2d5 1609fc 3d3023 534639 7a6d60 a19487 b7aa9d ded1c4 05f8eb
+ render2 0 000000 000000 efe2d5 efe2d5 534639
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+16x9x24 +0 0: 0 1
+ pos 486
+ handle 0 1 obj 1 16 9 0 type 0 1 w 0 423 h 0 238 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 9b8e81 c2b5a8 e9dccf 2b1e11 524538 796c5f bbaea1 e2d5c8 09fcef
+ render2 0 000000 000000 9b8e81 9b8e81 2b1e11
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+80x245x8 +0 -1: 0 1
+ pos 20678
+ handle 0 1 obj 1 80 245 0 type 0 1 w 0 2117 h 0 6482 keep 0 1 attr 0 0 dc 0 0
+ hpal 0 0
+ null 80004003 80004003
+ render 0 c745c3 2286ea 7dc711 57f593 b236ba 0d77e1 e7a563 42e68a 9d27b1
+ render2 0 000000 000000 c745c3 c745c3 57f593
+ zero 800a017c nodc 80070057
+ unk 0 1 no 80004002 0
+ ref 2 1 last 0 gone 0
+7x5x24 +0 30: 80070057 0
+ pos 30
+bad 800a01e1 0
+nostream 80004003 0
+badiid 80004002 0
