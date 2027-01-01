@@ -1,0 +1,55 @@
+null 0 same 0 error 6: 0x0 row 0 depth 0 bits 0
+bad 0 same 0 error 6: 0x0 row 0 depth 0 bits 0
+null icon 0 same 0 error 1402: 0x0 row 0 depth 0 bits 0
+bad type 0 same 0 error 87: 0x0 row 0 depth 0 bits 0
+flags 0
+color 1 same 0 error 77: 4x2 row 16 depth 32 bits 0
+6c757e 879099 a2abb4 bdc6cf 
+000912 1b242d 363f48 515a63 
+mono 1 same 0 error 77: 8x2 row 2 depth 1 bits 0
+ffffff 000000 ffffff 000000 ffffff 000000 ffffff 000000 
+000000 ffffff 000000 ffffff 000000 ffffff 000000 ffffff 
+flags 4
+color 1 same 0 error 77: 4x2 row 16 depth 32 bits 0
+6c757e 879099 a2abb4 bdc6cf 
+000912 1b242d 363f48 515a63 
+mono 1 same 0 error 77: 8x2 row 2 depth 1 bits 0
+ffffff 000000 ffffff 000000 ffffff 000000 ffffff 000000 
+000000 ffffff 000000 ffffff 000000 ffffff 000000 ffffff 
+flags 2000
+color 1 same 0 error 77: 4x2 row 12 depth 24 bits 1
+6c757e 879099 a2abb4 bdc6cf 
+000912 1b242d 363f48 515a63 
+mono 1 same 0 error 77: 8x2 row 4 depth 1 bits 1
+ffffff 000000 ffffff 000000 ffffff 000000 ffffff 000000 
+000000 ffffff 000000 ffffff 000000 ffffff 000000 ffffff 
+flags 2004
+color 1 same 0 error 77: 4x2 row 12 depth 24 bits 1
+6c757e 879099 a2abb4 bdc6cf 
+000912 1b242d 363f48 515a63 
+mono 1 same 0 error 77: 8x2 row 4 depth 1 bits 1
+ffffff 000000 ffffff 000000 ffffff 000000 ffffff 000000 
+000000 ffffff 000000 ffffff 000000 ffffff 000000 ffffff 
+flags 4000
+color 1 same 0 error 77: 4x2 row 16 depth 32 bits 0
+6c757e 879099 a2abb4 bdc6cf 
+000912 1b242d 363f48 515a63 
+mono 1 same 0 error 77: 8x2 row 2 depth 1 bits 0
+ffffff 000000 ffffff 000000 ffffff 000000 ffffff 000000 
+000000 ffffff 000000 ffffff 000000 ffffff 000000 ffffff 
+larger 1 same 0 error 6: 8x4 row 32 depth 32 bits 0
+6c757e 6c757e 879099 879099 a2abb4 a2abb4 bdc6cf bdc6cf 
+6c757e 6c757e 879099 879099 a2abb4 a2abb4 bdc6cf bdc6cf 
+000912 000912 1b242d 1b242d 363f48 363f48 515a63 515a63 
+000912 000912 1b242d 1b242d 363f48 363f48 515a63 515a63 
+wider 1 same 0 error 6: 8x2 row 32 depth 32 bits 0
+6c757e 6c757e 879099 879099 a2abb4 a2abb4 bdc6cf bdc6cf 
+000912 000912 1b242d 1b242d 363f48 363f48 515a63 515a63 
+smaller 1 same 0 error 6: 2x1 row 8 depth 24 bits 1
+1b242d 515a63 
+delete 1 same 0 error 77: 4x2 row 16 depth 32 bits 0
+6c757e 879099 a2abb4 bdc6cf 
+000912 1b242d 363f48 515a63 
+original type 0
+icon 1 0 destroy 1
+cursor 1 0

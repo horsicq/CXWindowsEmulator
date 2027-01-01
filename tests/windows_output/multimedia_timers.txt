@@ -1,0 +1,22 @@
+caps 0: 1 1000000
+caps null 97
+caps short 97
+once 1 wait 0 same 1 message 0 values 1234 0 0 other thread 1
+kill finished 97
+kill zero 0
+kill unknown 97
+periodic 1 wait 0 killed 0 calls 3
+kill waiting 0
+calls 0
+event 0
+event 0
+event 0
+kill event 0
+no delay 0 error 77
+long delay 0 error 77
+no procedure 1 error 77
+two timers 1
+kill 0
+kill 0
+kill again 97
+long text 1 start 1

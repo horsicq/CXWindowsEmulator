@@ -1,0 +1,89 @@
+[] 1 0 size 20 control 8000 hash 8eb76884 -> 1 0 
+[D:] 1 0 size 28 control 8004 hash 482cebbe -> 1 0 D:
+[S:] 1 0 size 28 control 8010 hash 33193f8a -> 1 0 S:
+[O:] 0 1332 size 0
+[G:] 0 1332 size 0
+[O:BA] 1 0 size 36 control 8000 hash 4e866e8a -> 1 0 O:BA
+[G:SY] 1 0 size 32 control 8000 hash 87dc2437 -> 1 0 G:SY
+[O:BAG:SY] 1 0 size 48 control 8000 hash 2cedf521 -> 1 0 O:BAG:SY
+[G:SYO:BA] 1 0 size 48 control 8000 hash 2cedf521 -> 1 0 O:BAG:SY
+[O:BAG:SYD:] 1 0 size 56 control 8004 hash 48fb5517 -> 1 0 O:BAG:SYD:
+[D:P] 1 0 size 28 control 9004 hash 53f520ce -> 1 0 D:P
+[D:AI] 1 0 size 28 control 8404 hash 45bf7972 -> 1 0 D:AI
+[D:PAI] 1 0 size 28 control 9404 hash 5187ae82 -> 1 0 D:PAI
+[D:AR] 1 0 size 28 control 8104 hash 651d535d -> 1 0 D:AR
+[D:PARAI] 1 0 size 28 control 9504 hash f9371541 -> 1 0 D:PARAI
+[D:NO_ACCESS_CONTROL] 1 0 size 20 control 8004 hash 8e41cde0 -> 1 0 D:NO_ACCESS_CONTROL
+[D:(A;;GA;;;WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(D;;GA;;;WD)] 1 0 size 48 control 8004 hash 2c57abe7 -> 1 0 D:(D;;GA;;;WD)
+[D:(A;;GA;;;WD)(D;;GR;;;BU)] 1 0 size 72 control 8004 hash 38ebbfbb -> 1 0 D:(A;;GA;;;WD)(D;;GR;;;BU)
+[D:P(A;OICI;FA;;;SY)(A;OICIIO;GA;;;CO)] 1 0 size 68 control 9004 hash 0f979fd7 -> 1 0 D:P(A;OICI;FA;;;SY)(A;OICIIO;GA;;;CO)
+[D:(A;OICINPIOID;0x1200a9;;;BU)] 1 0 size 52 control 8004 hash 2e25b1be -> 1 0 D:(A;OICINPIOID;0x1200a9;;;BU)
+[D:(A;;FR;;;AU)] 1 0 size 48 control 8004 hash 300c186a -> 1 0 D:(A;;FR;;;AU)
+[D:(A;;FW;;;AU)] 1 0 size 48 control 8004 hash 71d88512 -> 1 0 D:(A;;FW;;;AU)
+[D:(A;;FX;;;AU)] 1 0 size 48 control 8004 hash a3f6a1f3 -> 1 0 D:(A;;FX;;;AU)
+[D:(A;;KA;;;AU)] 1 0 size 48 control 8004 hash fa891ea1 -> 1 0 D:(A;;KA;;;AU)
+[D:(A;;KR;;;AU)] 1 0 size 48 control 8004 hash 355cf24a -> 1 0 D:(A;;KR;;;AU)
+[D:(A;;KW;;;AU)] 1 0 size 48 control 8004 hash 72970acd -> 1 0 D:(A;;KW;;;AU)
+[D:(A;;KX;;;AU)] 1 0 size 48 control 8004 hash 355cf24a -> 1 0 D:(A;;KR;;;AU)
+[D:(A;;RCSDWDWO;;;BA)] 1 0 size 52 control 8004 hash 4c06a9d2 -> 1 0 D:(A;;SDRCWDWO;;;BA)
+[D:(A;;CCDCLCSWRPWPDTLOCR;;;BA)] 1 0 size 52 control 8004 hash 725bfe51 -> 1 0 D:(A;;CCDCLCSWRPWPDTLOCR;;;BA)
+[D:(A;;GRGWGX;;;BA)] 1 0 size 52 control 8004 hash 8e8b746d -> 1 0 D:(A;;GXGWGR;;;BA)
+[D:(A;;0;;;BA)] 1 0 size 52 control 8004 hash b30bc48d -> 1 0 D:(A;;;;;BA)
+[D:(A;;0x0;;;BA)] 1 0 size 52 control 8004 hash b30bc48d -> 1 0 D:(A;;;;;BA)
+[D:(A;;0xffffffff;;;BA)] 1 0 size 52 control 8004 hash 0631f291 -> 1 0 D:(A;;0xffffffff;;;BA)
+[D:(A;;0x1ffffffff;;;BA)] 1 0 size 52 control 8004 hash 0631f291 -> 1 0 D:(A;;0xffffffff;;;BA)
+[D:(A;;2032127;;;BA)] 1 0 size 52 control 8004 hash 0a6bae4e -> 1 0 D:(A;;FA;;;BA)
+[D:(A;;017;;;BA)] 1 0 size 52 control 8004 hash 66a4976a -> 1 0 D:(A;;CCDCLCSW;;;BA)
+[D:(A;;GA;;;S-1-5-32-544)] 1 0 size 52 control 8004 hash 89d3371d -> 1 0 D:(A;;GA;;;BA)
+[D:(A;;GA;;;S-1-1-0)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(A;;GA;;;S-1-5-21-1-2-3-1000)] 1 0 size 64 control 8004 hash e86c58b6 -> 1 0 D:(A;;GA;;;S-1-5-21-1-2-3-1000)
+[D:(A;;GA;;;S-1-5)] 0 1337 size 0
+[D:(A;;GA;;;S-1)] 0 1337 size 0
+[D:(A;;GA;;;XX)] 0 1337 size 0
+[D:(A;;GA;;;)] 0 1332 size 0
+[D:(A;;GA;;WD)] 0 87 size 0
+[D:(A;;GA;;;WD] 0 1336 size 0
+[D:A;;GA;;;WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(A;;GA;;;WD))] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(Q;;GA;;;WD)] 0 1804 size 0
+[D:(A;ZZ;GA;;;WD)] 0 1004 size 0
+[D:(A;;ZZ;;;WD)] 0 1336 size 0
+[D:(A;;GA;;;WD)x] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[X:] 0 87 size 0
+[D:D:] 0 87 size 0
+[O:BAO:SY] 0 87 size 0
+[d:(a;;ga;;;wd)] 0 87 size 0
+[ D:(A;;GA;;;WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D: (A;;GA;;;WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(A; ;GA;;;WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:( A;;GA;;;WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(A;;GA;;; WD)] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(A;;GA;;;WD) ] 1 0 size 48 control 8004 hash 73f2ef86 -> 1 0 D:(A;;GA;;;WD)
+[D:(A;;GA;;;WD) (A;;GR;;;BU)] 1 0 size 72 control 8004 hash 41097766 -> 1 0 D:(A;;GA;;;WD)(A;;GR;;;BU)
+[D:(A;;GR GW;;;WD)] 1 0 size 48 control 8004 hash aa640a76 -> 1 0 D:(A;;GWGR;;;WD)
+[S:(AU;SAFA;GA;;;WD)] 1 0 size 48 control 8010 hash dc7b58f0 -> 1 0 S:
+[S:(AU;SA;GA;;;WD)] 1 0 size 48 control 8010 hash 382d5370 -> 1 0 S:
+[S:(AU;;GA;;;WD)] 1 0 size 48 control 8010 hash 660650b0 -> 1 0 S:
+[S:(ML;;NW;;;LW)] 1 0 size 48 control 8010 hash f1b46725 -> 1 0 S:(ML;;NW;;;LW)
+[S:(ML;;NWNRNX;;;HI)] 1 0 size 48 control 8010 hash e90136c7 -> 1 0 S:(ML;;NWNRNX;;;HI)
+[S:(ML;;NW;;;S-1-16-8192)] 1 0 size 48 control 8010 hash bcf60535 -> 1 0 S:(ML;;NW;;;ME)
+[S:(ML;;NW;;;WD)] 0 87 size 0
+[S:P(AU;FA;GA;;;WD)] 1 0 size 48 control a010 hash de11aa90 -> 1 0 S:P
+[D:(AU;SA;GA;;;WD)] 0 1336 size 0
+[S:(A;;GA;;;WD)] 0 1804 size 0
+[O:SYG:SYD:P(A;;GA;;;SY)S:(ML;;NW;;;ME)] 1 0 size 100 control 9014 hash 457baf39 -> 1 0 O:SYG:SYD:P(A;;GA;;;SY)S:(ML;;NW;;;ME)
+[S:(ML;;NW;;;ME)D:(A;;GA;;;SY)] 1 0 size 76 control 8014 hash adf179b5 -> 1 0 D:(A;;GA;;;SY)S:(ML;;NW;;;ME)
+[D:(OA;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;;WD)] 1 0 size 68 control 8004 hash 1aab4de5 -> 1 0 D:(OA;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;;WD)
+[D:(OA;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;bf967aba-0de6-11d0-a285-00aa003049e2;WD)] 1 0 size 84 control 8004 hash 805fe3ce -> 1 0 D:(OA;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;bf967aba-0de6-11d0-a285-00aa003049e2;WD)
+[D:(OA;;CR;;bf967aba-0de6-11d0-a285-00aa003049e2;WD)] 1 0 size 68 control 8004 hash 94e5986d -> 1 0 D:(OA;;CR;;bf967aba-0de6-11d0-a285-00aa003049e2;WD)
+[D:(OA;;CR;;;WD)] 1 0 size 52 control 8004 hash 663050c3 -> 1 0 D:(A;;CR;;;WD)
+[D:(OD;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;;WD)] 1 0 size 68 control 8004 hash 53b2d5d2 -> 1 0 D:(OD;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;;WD)
+[D:(OA;;CR;ab721a53;;WD)] 0 1705 size 0
+[D:(A;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;;WD)] 0 1336 size 0
+[D:(A;;GA;;;AC)] 1 0 size 52 control 8004 hash 609b9046 -> 1 0 D:(A;;GA;;;AC)
+[D:(A;;GA;;;S-1-15-2-1)] 1 0 size 52 control 8004 hash 609b9046 -> 1 0 D:(A;;GA;;;AC)
+[D:(A;;GA;;;OW)] 1 0 size 48 control 8004 hash 27555c44 -> 1 0 D:(A;;GA;;;OW)
+[D:(A;;GA;;;IU)(A;;GA;;;SU)(A;;GA;;;NU)(A;;GA;;;LS)(A;;GA;;;NS)(A;;GA;;;AN)(A;;GA;;;RC)(A;;GA;;;WR)(A;;GA;;;PS)(A;;GA;;;CG)(A;;GA;;;ED)] 1 0 size 248 control 8004 hash 77a343c5 -> 1 0 D:(A;;GA;;;IU)(A;;GA;;;SU)(A;;GA;;;NU)(A;;GA;;;LS)(A;;GA;;;NS)(A;;GA;;;AN)(A;;GA;;;RC)(A;;GA;;;WR)(A;;GA;;;PS)(A;;GA;;;CG)(A;;GA;;;ED)
+[D:(A;;GA;;;BG)(A;;GA;;;PU)(A;;GA;;;AO)(A;;GA;;;SO)(A;;GA;;;PO)(A;;GA;;;BO)(A;;GA;;;RE)(A;;GA;;;RU)(A;;GA;;;RD)(A;;GA;;;NO)] 1 0 size 268 control 8004 hash fc88a8bc -> 1 0 D:(A;;GA;;;BG)(A;;GA;;;PU)(A;;GA;;;AO)(A;;GA;;;SO)(A;;GA;;;PO)(A;;GA;;;BO)(A;;GA;;;RE)(A;;GA;;;RU)(A;;GA;;;RD)(A;;GA;;;NO)
+[S:(SP;;;;;S-1-17-1)] 1 0 size 48 control 8010 hash 13adff90 -> 1 0 S:

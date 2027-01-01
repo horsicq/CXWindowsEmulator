@@ -1,0 +1,28 @@
+: valid 1 control 1 8000 length 20 | owner 1 - 0 | group 1 - 0 | dacl 1 0 same 0 | sacl 1 0 same 0
+D:: valid 1 control 1 8004 length 28 | owner 1 - 0 | group 1 - 0 | dacl 1 1 list 0 size 8 entries 0 revision 2 | sacl 1 0 same 0
+O:BAG:SYD:(A;;GA;;;WD)(D;;GR;;;BU)S:(AU;SA;GA;;;WD): valid 1 control 1 8014 length 128 | owner 1 S-1-5-32-544 0 | group 1 S-1-5-18 0 | dacl 1 1 list 0 size 52 entries 2 revision 2 | sacl 1 1 list 0 size 28 entries 1 revision 2
+D:NO_ACCESS_CONTROL: valid 1 control 1 8004 length 20 | owner 1 - 0 | group 1 - 0 | dacl 1 1 null 0 | sacl 1 0 same 0
+D:(OA;;CR;ab721a53-1e2f-11d0-9819-00aa0040529b;;WD): valid 1 control 1 8004 length 68 | owner 1 - 0 | group 1 - 0 | dacl 1 1 list 0 size 48 entries 1 revision 4 | sacl 1 0 same 0
+empty: valid 1 control 1 0000 length 0 | owner 1 - 0 | group 1 - 0 | dacl 1 0 same 0 | sacl 1 0 same 0
+absolute: valid 1 control 1 000d length 32 | owner 1 S-1-5-32-544 1 | group 1 S-1-5-32-544 0 | dacl 1 1 null 1 | sacl 1 0 same 0
+valid 1 0 0 1 0
+count 2 authority 5 value 32 544
+copy 0 122 1 1
+ace -1: 0 87 -1
+ace 0: 1 0 8
+ace 1: 1 0 28
+ace 2: 0 87 -1
+ace 3: 0 87 -1
+set 1000 1000: 1 0 9014
+set 3f00 0500: 1 0 8514
+set 1000 2000: 0 87 8514
+set 0004 0000: 0 87 8514
+set 8000 8000: 0 87 8514
+set 0100 0000: 1 0 8414
+set 4000 4000: 0 87 8414
+set 0000 0000: 1 0 8414
+set 00c0 0080: 1 0 8494
+wide S-1-5-32-544
+back 1 1
+text 1 O:BAG:SYD:AI(A;;GA;;;WD)(D;;GR;;;BU)S:(AU;SA;GA;;;WD) 56
+descriptor 1 128
