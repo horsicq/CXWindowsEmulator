@@ -382,6 +382,24 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             --script-options "TIMEOUT_MS=60000; SAVE_REGISTRY=false" "$<TARGET_FILE:CXWindowsInstallerPagesGuest>" ${mode})
     endforeach()
 
+    # The dialog of a WinRAR archive, an archive that starts by itself and a trial notice.
+    add_executable(CXWindowsSfxDialogGuest tests/sfx_dialog_guest.c)
+    set_property(TARGET CXWindowsSfxDialogGuest PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_link_libraries(CXWindowsSfxDialogGuest PRIVATE user32 comctl32)
+    foreach(name IN ITEMS WinRAR WinRARSilent TrialNotice)
+        set(script sfx_WinRAR)
+        set(options "TIMEOUT_MS=60000")
+        if(name STREQUAL "WinRARSilent")
+            set(options "TIMEOUT_MS=60000; SILENT=true")
+        elseif(name STREQUAL "TrialNotice")
+            set(script installer_Smart_Install_Maker)
+        endif()
+        add_test(NAME CXWindowsEmulator.SfxDialog.${name} COMMAND CXWindowsEmulator --max-steps 0
+            --workdir "$<TARGET_FILE_DIR:CXWindowsSfxDialogGuest>"
+            --ui-script "${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxdebugscript/debugscripts/PE/${script}.ds"
+            --script-options "${options}" "$<TARGET_FILE:CXWindowsSfxDialogGuest>")
+    endforeach()
+
     # A child program and a library on a mounted drive.
     add_library(CXWindowsChildPathLibrary MODULE tests/child_path_library.c)
     add_executable(CXWindowsChildPathGuest tests/child_path_guest.c)
