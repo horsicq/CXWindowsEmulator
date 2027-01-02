@@ -42,8 +42,7 @@ void entry(void)
         o.hEvent = events[i];
         if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 3, 0, &o) ||
             WaitForSingleObject(o.hEvent, 0) != WAIT_OBJECT_0 || !ResetEvent(o.hEvent)) ExitProcess(41);
-        if (!UnlockFileEx(h, 0, 3, 0, &o) || WaitForSingleObject(o.hEvent, 0) != WAIT_OBJECT_0 ||
-            !ResetEvent(o.hEvent)) ExitProcess(42);
+        if (!UnlockFileEx(h, 0, 3, 0, &o) || WaitForSingleObject(o.hEvent, 0) != WAIT_TIMEOUT) ExitProcess(42);
         for (int j = 0; j < 3; ++j)
             if (WaitForSingleObject(events[j], 0) != WAIT_TIMEOUT) ExitProcess(43);
     }
@@ -54,14 +53,15 @@ void entry(void)
     o.hEvent = (HANDLE)((ULONG_PTR)events[even] | 1);
     if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 3, 0, &o) ||
         WaitForSingleObject(events[even], 0) != WAIT_OBJECT_0 || !ResetEvent(events[even]) ||
-        !UnlockFileEx(h, 0, 3, 0, &o) || WaitForSingleObject(events[even], 0) != WAIT_OBJECT_0) ExitProcess(45);
+        !UnlockFileEx(h, 0, 3, 0, &o) || WaitForSingleObject(events[even], 0) != WAIT_TIMEOUT) ExitProcess(45);
     CloseHandle(events[even]);
     o.hEvent = second;
-    if (LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 3, 0, &o) ||
-        GetLastError() != ERROR_INVALID_HANDLE) ExitProcess(44);
+    if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 3, 0, &o) ||
+        !UnlockFileEx(h, 0, 3, 0, &o)) ExitProcess(44); /* not an event */
     n = GetFinalPathNameByHandleA(h, name, sizeof(name), 0);
     if (n < 15 || name[0] != '\\' || name[2] != '?' || name[n] || GetFinalPathNameByHandleW(h, wide, 400, 0) != n ||
-        GetFinalPathNameByHandleA(h, NULL, 0, 0) != n + 1) ExitProcess(6);
+        GetFinalPathNameByHandleA(h, NULL, 0, 0) != n ||
+        GetFinalPathNameByHandleW(h, NULL, 0, 0) != n + 1 || GetLastError() != ERROR_NOT_ENOUGH_MEMORY) ExitProcess(6);
     if (!LockFile(h, 0, 0, 5, 0) || !CloseHandle(h) || !LockFile(second, 0, 0, 5, 0)) ExitProcess(7);
     CloseHandle(second);
     if (CopyFileExA("cx-file.txt", "cx-copy.txt", NULL, NULL, &cancel, 0) || GetLastError() != ERROR_REQUEST_ABORTED)
@@ -76,6 +76,18 @@ void entry(void)
     if (!ReplaceFileW(L"cx-copy.txt", L"cx-back.txt", NULL, 0, NULL, NULL)) ExitProcess(16);
     h = CreateFileA("cx-copy.txt", GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (!ReadFile(h, name, 5, &n, NULL) || n != 3 || name[0] != 'o' || !CloseHandle(h)) ExitProcess(17);
+    /* The name after a folder is missing, or the same file is given twice. */
+    static WIN32_FIND_DATAW data;
+    h = CreateFileA("cx-temp.txt", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE || !CloseHandle(h)) ExitProcess(18);
+    if (FindFirstFileW(L"cx-none\\", &data) != INVALID_HANDLE_VALUE || GetLastError() != ERROR_INVALID_PARAMETER ||
+        FindFirstFileW(L"C:\\", &data) != INVALID_HANDLE_VALUE || GetLastError() != ERROR_FILE_NOT_FOUND ||
+        FindFirstFileW(L"cx-none\\*", &data) != INVALID_HANDLE_VALUE || GetLastError() != ERROR_PATH_NOT_FOUND) ExitProcess(19);
+    if (ReplaceFileW(L"cx-copy.txt", L"cx-copy.txt", NULL, 0, NULL, NULL) || GetLastError() != ERROR_SHARING_VIOLATION ||
+        ReplaceFileW(L"cx-copy.txt", L"cx-temp.txt", L"cx-copy.txt", 0, NULL, NULL) || GetLastError() != ERROR_UNABLE_TO_MOVE_REPLACEMENT ||
+        ReplaceFileW(L"cx-copy.txt", L"cx-temp.txt", L"cx-temp.txt", 0, NULL, NULL) || GetLastError() != ERROR_UNABLE_TO_REMOVE_REPLACED ||
+        ReplaceFileW(NULL, L"cx-temp.txt", NULL, 0, NULL, NULL) || GetLastError() != ERROR_INVALID_PARAMETER) ExitProcess(20);
+    if (!DeleteFileA("cx-temp.txt")) ExitProcess(21);
     if (CreateHardLinkA("cx-link.txt", "cx-file.txt", NULL)) {
         if (!CreateHardLinkW(L"cx-link2.txt", L"cx-file.txt", NULL) ||
             !DeleteFileA("cx-link.txt") || !DeleteFileA("cx-link2.txt")) ExitProcess(11);

@@ -171,6 +171,39 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
             "-Dinput=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.in"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/redirected_stdin.cmake")
 
+        set(target CXWindowsFileStreams${runtime}Guest)
+        add_executable(${target} tests/file_streams_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        add_test(NAME CXWindowsEmulator.FileStreams.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/file_streams.cmake")
+
+        set(target CXWindowsTextMapping${runtime}Guest)
+        add_executable(${target} tests/text_mapping_guest.c)
+        set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
+        target_link_libraries(${target} PRIVATE user32)
+        add_test(NAME CXWindowsEmulator.TextMapping.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/text_mapping.cmake")
+
+        set(target CXWindowsDataFile${runtime}Guest)
+        add_library(${target}Library SHARED tests/data_file_library.c tests/data_file_library.rc)
+        set_target_properties(${target}Library PROPERTIES OUTPUT_NAME data_file_library MSVC_RUNTIME_LIBRARY "${runtime}"
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.lib")
+        add_executable(${target} tests/data_file_guest.c)
+        # LOAD_LIBRARY_SEARCH_DEFAULT_DIRS finds the library only beside the program.
+        set_target_properties(${target} PROPERTIES MSVC_RUNTIME_LIBRARY "${runtime}"
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir")
+        target_link_libraries(${target} PRIVATE user32)
+        add_dependencies(${target} ${target}Library)
+        add_test(NAME CXWindowsEmulator.DataFile.${runtime} COMMAND "${CMAKE_COMMAND}"
+            "-Demulator=$<TARGET_FILE:CXWindowsEmulator>" "-Dguest=$<TARGET_FILE:${target}>"
+            "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/${target}-$<CONFIG>.dir"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/data_file.cmake")
+
         set(target CXWindowsStandardStreams${runtime}Guest)
         add_executable(${target} tests/standard_streams_guest.c)
         set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "${runtime}")
@@ -577,6 +610,8 @@ if(BUILD_TESTING AND MSVC AND TARGET CXWindowsEmulator AND
     cx_windows_api_guest(WindowTree window_tree_guest.c user32)
     cx_windows_api_guest(ImageCells image_cells_guest.c user32 gdi32 comctl32)
     cx_windows_api_guest(GdiText gdi_text_guest.c gdi32 user32)
+    cx_windows_api_guest(GdiImages gdi_images_guest.c gdi32 user32)
+    cx_windows_api_guest(LongText long_text_guest.c user32)
     cx_windows_api_guest(GdiLines gdi_lines_guest.c gdi32)
     cx_windows_api_guest(GdiCoordinates gdi_coords_guest.c gdi32 user32)
     cx_windows_api_guest(EmfHeader emf_header_guest.c gdi32)
