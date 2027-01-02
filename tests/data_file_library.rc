@@ -1,0 +1,9 @@
+STRINGTABLE
+BEGIN
+    1 "Hello"
+    2 "second"
+END
+9 RCDATA
+BEGIN
+    "0123456789"
+END
